@@ -1,98 +1,30 @@
-# Exam Scheduler
+# Sınav planlama uygulaması
 
-A desktop application for managing university exam scheduling, seating plans, and student/course management. Built for Kocaeli University (KOU) with a role-based access system for Admins and Department Coordinators.
+Üniversite sınavları için tarih, derslik ve oturma düzeni planlamak üzere geliştirdiğim Python masaüstü uygulaması. Ders ve öğrenci listelerini Excel'den alıp öğrencilerin sınav çakışmalarını ve derslik kapasitesini birlikte ele almaya çalıştım.
 
-## Features
+## Neler yapıyor?
 
-- **Exam Scheduling** — Automatically generates conflict-free exam timetables using a greedy algorithm with constraints:
-  - Maximum 2 exams per class level per day
-  - Student overlap prevention (no student sits two exams at the same time)
-  - Configurable exam duration, break times, and date ranges
-  - Exception durations per course
-  - "No overlap" mode (one exam per time slot)
-- **Classroom Management** — Add and manage classrooms with row/column grid layouts and seat types
-- **Course & Student Upload** — Import course lists and student rosters via Excel (`.xlsx`)
-- **Seating Plan** — Auto-generates and persists seating arrangements per exam; visualized as an interactive grid
-- **PDF Export** — Download the exam schedule or seating layout as a PDF file
-- **Role-Based Access**
-  - **Admin**: manages all departments, users, and data
-  - **Coordinator**: manages their own department only
-- **Student & Course Search** — Browse and filter enrolled students and courses
+- Ders, öğrenci ve derslik yönetimi; Excel dosyasından veri aktarma.
+- Tarih aralığı, sınav süresi ve ara süreye göre greedy planlama.
+- Öğrenci çakışması ve sınıf seviyesine göre günlük sınav sınırı kontrolleri.
+- Oturma düzeni görüntüleme ve PDF çıktısı.
+- Admin ve bölüm koordinatörü için ayrı ekran akışları.
 
-## Tech Stack
+Arayüz CustomTkinter, veri tabanı SQLite; Excel için pandas/openpyxl, PDF için fpdf2 kullanılıyor. Planlama [planner.py](planner.py), veri erişimi [db_manager.py](db_manager.py) içinde.
 
-| Layer | Technology |
-|-------|-----------|
-| UI | Python, [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) |
-| Database | SQLite3 |
-| Data Import | pandas + openpyxl |
-| PDF Export | fpdf2 |
-| Scheduling | Custom greedy algorithm |
-
-## Project Structure
-
-```
-exam_scheduler/
-├── desktopApp.py        # Entry point — login screen
-├── mainWindow.py        # Main application window (all tabs)
-├── planner.py           # Exam scheduling algorithm
-├── db_manager.py        # Database access layer
-├── dbMaker.py           # Database initializer
-├── databaseMaker.sql    # SQL schema
-├── DejaVuSansCondensed.ttf  # Font for PDF export (Turkish character support)
-├── kouDarker.png        # Background image
-└── kouLogo.png          # University logo
-```
-
-## Setup
-
-### Requirements
-
-- Python 3.9+
-- pip packages:
+## İlk kurulum
 
 ```bash
-pip install customtkinter pandas openpyxl fpdf2 pillow
-```
-
-### Running
-
-```bash
+python -m venv .venv
+python -m pip install customtkinter pandas openpyxl fpdf2 pillow
+python dbMaker.py
 python desktopApp.py
 ```
 
-On first run, the database (`sto.db`) is created automatically.
+Paketleri sanal ortamı etkinleştirerek yükle. Komutları repo kökünde çalıştır; logo ve font dosyaları buradan okunuyor. **`dbMaker.py` şema dosyasındaki tabloları silip yeniden oluşturur. Mevcut veri tabanında tekrar çalıştırma.** İlk kurulum boş bir yerel kopyada yapılmalı.
 
-### Default Login
+Demo koordinatör hesabı: `bilgisayar_coord@kocaeli.edu.tr` / `12345`. Bu, yalnız örnek yerel hesaptır; gerçek üniversite hesabı değildir.
 
-| Field    | Value                              |
-|----------|------------------------------------|
-| Email    | `bilgisayar_coord@kocaeli.edu.tr`  |
-| Password | `12345`                            |
+## Durum
 
-> To set up the database with sample data, run `python dbMaker.py` first.
-
-## Database Schema
-
-```
-Departments → Users, Classrooms, Courses, Students
-Courses     → Enrollments (Students ↔ Courses)
-Courses     → Exams → ExamVenues (Classrooms)
-Exams       → SeatingArrangements (Students, Classrooms, SeatRow, SeatCol)
-```
-
-## Scheduling Algorithm
-
-The planner uses a greedy approach:
-
-1. Courses are sorted so that the **class level with the most courses is scheduled first** — ensuring heavily constrained levels claim time slots before they run out.
-2. Within each level, courses are ordered by student count (descending) to fill large-capacity rooms efficiently.
-3. For each course, the algorithm iterates over available time slots and checks:
-   - Daily per-level exam limit (max 2)
-   - Classroom availability (no overlapping bookings)
-   - Student conflict (no student has two exams in overlapping windows including break time)
-4. On success, the result is committed to the database. On any failure, changes are rolled back.
-
-## License
-
-Private — All rights reserved.
+Ders projesi olarak saklıyorum. Parolalar veri tabanında düz metin tutuluyor; bu haliyle gerçek kullanıcı/öğrenci verisi için uygun değil. Greedy yaklaşım uygulanabilir bir plan arar, her veri için çözüm veya en iyi plan garantisi vermez. Kendi Excel ve SQLite dosyalarını repoya eklememelisin.
